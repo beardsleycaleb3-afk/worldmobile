@@ -1,8 +1,10 @@
 // Progressive Web App Service Worker for World Mobile Arena
-const CACHE_NAME = 'worldmobile-v1';
+const CACHE_NAME = 'world-mobile-arena-v2';
 const ASSETS_TO_CACHE = [
   './index.html',
   './main.js',
+  './renderer.js',
+  './enemy.js',
   './manifest.json',
   './sw.js',
   './icon192.png',

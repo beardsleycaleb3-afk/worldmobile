@@ -67,7 +67,7 @@ fun WorldMobileApp() {
         )
     }
 
-    var currentTab by remember { mutableStateOf(AppTab.CONSOLE) }
+    var currentTab by remember { mutableStateOf(AppTab.ARENA) }
 
     Scaffold(
         modifier = Modifier

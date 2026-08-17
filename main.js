@@ -212,7 +212,7 @@ const DIFFICULTY_TIERS = [
 class GameApp {
   constructor() {
     this.sound = new SoundEngine();
-    this.currentScreen = 'console'; // 'console', 'arena', 'roster', 'leaderboard', 'config'
+    this.currentScreen = 'arena'; // 'console', 'arena', 'roster', 'leaderboard', 'config'
     this.p1Fighter = FIGHTERS[0];
     this.cpuFighter = FIGHTERS[1];
 
