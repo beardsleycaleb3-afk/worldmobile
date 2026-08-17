@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>World Mobile Arena</title>
+  
+  <!-- PWA Setup & Manifest -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="description" content="Mobile 2D Fighting Game Tournament with Win Streaks and Leaderboards" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="World Mobile" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="World Mobile" />
+  
+  <!-- Icons & Apple Touch Icons -->
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon512.png" />
+  <link rel="apple-touch-icon" href="./icon192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon512.png" />
+  <link rel="mask-icon" href="./icon192.png" color="#0F172A" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #0F172A;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #0F172A;
+    }
+
+    #app {
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Top Navigation Bar */
+    .top-nav {
+      height: 48px;
+      background: #FFFFFF;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-badge {
+      background: #3B82F6;
+      color: white;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .brand h1, .top-nav h1 {
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #0F172A;
+    }
+
+    .header-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sub-badge {
+      font-size: 8px;
+      font-weight: 700;
+      color: #2563EB;
+      font-family: monospace;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Bento Container */
+    .bento-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .bento-card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      border: 1px solid #E2E8F0;
+      padding: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    /* Hero Fight Card */
+    .hero-card {
+      background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+      color: #FFFFFF;
+      border-color: #334155;
+    }
+
+    .hero-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .live-badge {
+      background: #EF4444;
+      color: white;
+    }
+
+    .gold-badge {
+      background: #FEF3C7;
+      color: #B45309;
+    }
+
+    .blue-badge {
+      background: #DBEAFE;
+      color: #1D4ED8;
+    }
+
+    .stage-tag {
+      font-size: 10px;
+      color: #94A3B8;
+    }
+
+    .versus-preview {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      margin: 12px 0;
+    }
+
+    .fighter-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .fighter-side .avatar {
+      font-size: 28px;
+    }
+
+    .fighter-side .name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .fighter-side .role {
+      font-size: 8px;
+      color: #94A3B8;
+    }
+
+    .vs-divider {
+      font-size: 16px;
+      font-weight: 900;
+      color: #F59E0B;
+      font-style: italic;
+    }
+
+    .btn-primary-large {
+      width: 100%;
+      height: 38px;
+      background: #3B82F6;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Leaderboard Summary Card */
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .card-head-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-head h3 {
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748B;
+    }
+
+    .action-link {
+      font-size: 10px;
+      font-weight: 800;
+      color: #3B82F6;
+    }
+
+    .user-rank-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #EFF6FF;
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    .rank-circle {
+      width: 26px;
+      height: 26px;
+      background: #3B82F6;
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .user-meta {
+      flex: 1;
+      margin-left: 8px;
+    }
+
+    .user-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+
+    .user-sub {
+      font-size: 9px;
+      color: #1E40AF;
+    }
+
+    .streak-badge {
+      background: #EA580C;
+      color: white;
+      font-size: 8px;
+      font-weight: 800;
+      padding: 3px 6px;
+      border-radius: 6px;
+    }
+
+    /* Campaign Card */
+    .campaign-desc {
+      font-size: 10px;
+      color: #64748B;
+      margin: 6px 0;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: #E2E8F0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: #3B82F6;
+      border-radius: 3px;
+    }
+
+    /* Fighter Mini Grid */
+    .fighter-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .mini-fighter-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 2px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .mini-fighter-item.active {
+      background: #EFF6FF;
+      border-color: #3B82F6;
+    }
+
+    .mini-avatar {
+      font-size: 18px;
+    }
+
+    .mini-name {
+      font-size: 9px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-bar {
+      height: 52px;
+      background: #FFFFFF;
+      border-top: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-shrink: 0;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: none;
+      border: none;
+      color: #64748B;
+      font-size: 9px;
+      font-weight: 700;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: #3B82F6;
+    }
+
+    .nav-item .icon {
+      font-size: 16px;
+    }
+
+    /* Arena Screen */
+    .screen-arena {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #0F172A;
+    }
+
+    .arena-hud {
+      padding: 6px 10px;
+      background: rgba(15, 23, 42, 0.95);
+      border-bottom: 1px solid #334155;
+    }
+
+    .hud-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .fighter-hud {
+      flex: 1;
+    }
+
+    .p1-hud { margin-right: 6px; }
+    .p2-hud { margin-left: 6px; }
+
+    .fighter-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 2px;
+    }
+
+    .hud-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #334155;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .super-bar {
+      height: 4px;
+      margin-top: 2px;
+    }
+
+    .hud-hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10B981, #34D399);
+      transition: width 0.1s linear;
+    }
+
+    .hud-sp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #F59E0B, #FBBF24);
+    }
+
+    .timer-box {
+      width: 32px;
+      height: 32px;
+      background: #1E293B;
+      border: 1px solid #F59E0B;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #F59E0B;
+      font-size: 14px;
+      font-weight: 900;
+      font-family: monospace;
+    }
+
+    .hud-sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      height: 16px;
+    }
+
+    .combo-text {
+      color: #F59E0B;
+      font-size: 11px;
+      font-weight: 900;
+      font-style: italic;
+    }
+
+    .btn-pause {
+      background: #334155;
+      color: #94A3B8;
+      border: none;
+      font-size: 8px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .canvas-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #020617;
+    }
+
+    #combat-canvas {
+      width: 100%;
+      max-height: 280px;
+      background: #0F172A;
+    }
+
+    /* Touch Controls */
+    .touch-controls-container {
+      height: 140px;
+      background: #0F172A;
+      border-top: 1px solid #1E293B;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 14px;
+    }
+
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 36px);
+      grid-template-rows: repeat(3, 36px);
+      gap: 3px;
+    }
+
+    .dpad-btn {
+      background: #1E293B;
+      border: 1px solid #334155;
+      color: #94A3B8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .dpad-btn:active {
+      background: #3B82F6;
+      color: white;
+    }
+
+    .dpad-btn.up { grid-column: 2; grid-row: 1; }
+    .dpad-btn.left { grid-column: 1; grid-row: 2; }
+    .dpad-center { grid-column: 2; grid-row: 2; display: flex; align-items: center; justify-content: center; color: #475569; }
+    .dpad-btn.right { grid-column: 3; grid-row: 2; }
+    .dpad-btn.down { grid-column: 2; grid-row: 3; }
+
+    .action-buttons-cluster {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .touch-btn {
+      width: 52px;
+      height: 48px;
+      border-radius: 12px;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 900;
+    }
+
+    .touch-btn span { font-size: 13px; }
+    .touch-btn small { font-size: 7px; opacity: 0.8; }
+
+    .lp-btn { background: #3B82F6; }
+    .hp-btn { background: #EF4444; }
+    .sp-btn { background: #F59E0B; }
+    .blk-btn { background: #64748B; }
+
+    .touch-btn:active { transform: scale(0.92); opacity: 0.85; }
+
+    /* Match Overlay */
+    .match-dialog {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .match-dialog.hidden { display: none; }
+
+    .dialog-card {
+      background: white;
+      border-radius: 20px;
+      padding: 16px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .dialog-card h2 { font-size: 20px; font-weight: 900; margin-bottom: 4px; }
+    .dialog-card p { font-size: 11px; color: #64748B; margin-bottom: 10px; }
+    .dialog-stats { background: #F8FAFC; padding: 10px; border-radius: 10px; font-size: 11px; margin-bottom: 12px; line-height: 1.6; }
+    .dialog-buttons { display: flex; flex-direction: column; gap: 6px; }
+
+    .btn-primary {
+      background: #3B82F6;
+      color: white;
+      border: none;
+      height: 36px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .btn-secondary {
+      background: #F1F5F9;
+      color: #0F172A;
+      border: 1px solid #CBD5E1;
+      height: 34px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    /* Roster Screen */
+    .screen-roster, .screen-leaderboard, .screen-config {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #F8FAFC;
+    }
+
+    .roster-list, .leaderboard-content, .config-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .roster-card-item {
+      background: white;
+      border-radius: 14px;
+      border: 1px solid #E2E8F0;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .roster-card-item.selected {
+      border-color: #3B82F6;
+      background: #EFF6FF;
+    }
+
+    .roster-avatar-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .roster-info {
+      flex: 1;
+    }
+
+    .roster-info h3 { font-size: 13px; font-weight: 800; }
+    .roster-title { font-size: 9px; color: #64748B; display: block; }
+    .stats-pills { display: flex; gap: 6px; font-size: 8px; font-weight: 700; color: #3B82F6; margin: 3px 0; }
+    .special-name { font-size: 8px; color: #F59E0B; }
+
+    .btn-select-fighter {
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      color: #0F172A;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    .btn-select-fighter.active {
+      background: #3B82F6;
+      color: white;
+      border-color: #3B82F6;
+    }
+
+    /* Leaderboard Podium & Rows */
+    .user-profile-card { background: white; }
+    .profile-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .profile-avatar { font-size: 24px; }
+    .profile-name { font-size: 13px; font-weight: 800; }
+    .profile-sub { font-size: 9px; color: #64748B; }
+    .profile-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .stat-box { background: #F8FAFC; padding: 6px; border-radius: 8px; text-align: center; }
+    .stat-box label { font-size: 7px; font-weight: 800; color: #64748B; display: block; }
+    .stat-box strong { font-size: 11px; font-weight: 900; }
+    .stat-box small { font-size: 7px; color: #94A3B8; display: block; }
+
+    .podium-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .podium-box { background: white; border-radius: 12px; border: 1px solid #E2E8F0; padding: 8px 4px; text-align: center; }
+    .podium-box.rank-1 { border-color: #F59E0B; background: #FFFBEB; }
+    .podium-badge { font-size: 8px; font-weight: 800; color: #B45309; display: block; }
+    .podium-name { font-size: 9px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; margin: 3px 0; }
+    .podium-score { font-size: 11px; font-weight: 900; color: #3B82F6; }
+
+    .ranking-list { display: flex; flex-direction: column; gap: 6px; }
+    .rank-row { background: white; border-radius: 10px; border: 1px solid #E2E8F0; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; }
+    .rank-row.self { background: #EFF6FF; border-color: #3B82F6; }
+    .rank-num { font-size: 11px; font-weight: 900; color: #64748B; width: 24px; }
+    .rank-info { flex: 1; }
+    .rank-info strong { font-size: 11px; font-weight: 800; }
+    .rank-info small { font-size: 8px; color: #64748B; display: block; }
+    .rank-points { text-align: right; }
+    .rank-points strong { font-size: 11px; font-weight: 900; }
+    .rank-points small { font-size: 7px; color: #94A3B8; display: block; }
+
+    /* Config */
+    .config-card h3 { font-size: 12px; font-weight: 800; margin-bottom: 8px; }
+    .config-toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 11px; padding: 6px 0; border-bottom: 1px solid #F1F5F9; }
+    .stage-selector { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .stage-option { background: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px; border-radius: 8px; font-size: 10px; text-align: center; cursor: pointer; }
+    .stage-option.active { border-color: #3B82F6; background: #EFF6FF; color: #1D4ED8; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <!-- Entry Script -->
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

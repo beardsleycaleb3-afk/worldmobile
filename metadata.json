@@ -1,0 +1,7 @@
+{
+  "name": "World Mobile",
+  "description": "A 2D arcade mobile fighting game featuring a 10-warrior roster, dynamic combat physics, special moves, combo mechanics, and on-screen touch controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
